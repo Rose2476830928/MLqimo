@@ -47,3 +47,6 @@ results/*
 !results/*/
 results/*/*
 !results/*/metrics.json
+runs_v2/
+runs_v3/
+*.part

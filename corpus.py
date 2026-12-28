@@ -25,12 +25,12 @@ def read_pairs(lines, split):
         x, y = obj.get("x"), obj.get("y")
         if not all(isinstance(s, str) and s.strip() for s in (x, y)):
             raise ValueError(f"{split} line {i}: expected nonempty x,y strings")
-        sources = obj.get("sources", [])
+        sources = obj.get("sources", obj.get("source", []))
         if isinstance(sources, str):
             sources = [sources]
         if not isinstance(sources, list) or not all(isinstance(s, str) for s in sources):
             raise ValueError(f"{split} line {i}: invalid sources")
-        rows.append((x.strip(), y.strip(), tuple(sorted(set(sources)))))
+        rows.append((x.strip(), y.strip(), tuple(sorted({s.strip().replace("Sematic Interpretation", "Semantic Interpretation") for s in sources}))))
     if not rows:
         raise ValueError(f"{split} is empty")
     return rows
@@ -84,7 +84,10 @@ def load(path, task, strict=True):
     if task == "poetry":
         for s in SPLITS:
             print(s, "source counts (overlapping)", Counter(v for _, _, tags in ds[s] for v in tags))
-    return ds, dict(sha256=hashes, sizes=dict(zip(SPLITS, counts)), removed=before-counts[0])
+    info = dict(sha256=hashes, sizes=dict(zip(SPLITS, counts)), removed=before-counts[0])
+    if task == "poetry" and strict:
+        info.update(inspect_poetry(ds))
+    return ds, info
 
 
 def sample(rows, size):
@@ -131,3 +134,67 @@ def count_baseline(train, rows):
     default = fallback.most_common(1)[0][0]
     lookup = {a: c.most_common(1)[0][0] for a, c in by_char.items()}
     return ["".join(lookup.get(c, default) for c in chars(x)) for x, _, _ in rows]
+
+
+POETRY_SOURCES = ("Emotional Inference", "Semantic Interpretation", "Term Interpretation")
+
+
+def inspect_poetry(ds):
+    """Stricter than raw string matching. Shared fragments alone are diagnostic."""
+    from itertools import combinations
+    result = {"sources": {}, "common_fragments": {}}
+    keys = {}
+    for split, rows in ds.items():
+        counts = Counter(tag for _, _, tags in rows for tag in tags)
+        missing = sum(not tags for _, _, tags in rows)
+        if missing or set(counts) != set(POETRY_SOURCES):
+            raise ValueError(f"{split}: missing sources={missing}, found={list(counts)[:8]}. "
+                             "Check sources against the three CCPotery datasets.")
+        result["sources"][split] = dict(counts)
+        pairs = [(chars(x), chars(y)) for x, y, _ in rows]
+        if any(not x or not y for x, y in pairs):
+            raise ValueError(f"{split}: empty after removing punctuation")
+        keys[split] = [{x for x, y in pairs}, {y for x, y in pairs}, {x+y for x, y in pairs}]
+    for a, b in combinations(SPLITS, 2):
+        nx, ny, both = [len(x & y) for x, y in zip(keys[a], keys[b])]
+        if both:
+            raise ValueError(f"{a}/{b}: {both} shared normalized poems; inspect splits")
+        result["common_fragments"][f"{a}/{b}"] = dict(x=nx, y=ny)
+    print("Shared normalized fragment counts", result["common_fragments"])
+    return result
+
+
+def by_source(rows, preds, n):
+    results = {}
+    for tag in POETRY_SOURCES:
+        indices = [i for i, row in enumerate(rows) if tag in row[2]]
+        if indices:
+            results[tag] = score([rows[i] for i in indices], [preds[i] for i in indices], n)
+    return results
+
+
+def discover(root):
+    """Find one prepared split package without extracting any archive."""
+    root = Path(root)
+    def valid(path):
+        if path.is_dir():
+            return all((path/"poetry"/(s+".jsonl")).is_file() for s in SPLITS)
+        try:
+            with zipfile.ZipFile(path) as z:
+                names = z.namelist()
+                return all(sum(("/"+f).endswith("/poetry/"+s+".jsonl") for f in names) == 1
+                           for s in SPLITS)
+        except (zipfile.BadZipFile, OSError):
+            return False
+    preferred = root/"poetry_full.zip"
+    if preferred.is_file() and valid(preferred):
+        return preferred
+    paths = [root] + sorted(root.glob("*.zip"))
+    for sub in root.iterdir():
+        if sub.name not in {"experiments","runs_v2","runs_v3",".git"} and sub.is_dir():
+            paths.extend([sub,*sub.glob("*.zip")])
+    choices = [p for p in paths if valid(p)]
+    if len(choices) != 1:
+        raise ValueError(f"Set DATA manually to a ZIP or folder containing poetry/{{train,val,test}}.jsonl. "
+                         f"Found {len(choices)} candidates: {choices[:5]}")
+    return choices[0]

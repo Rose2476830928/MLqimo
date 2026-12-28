@@ -1,6 +1,8 @@
 """Two recoverable slots on Drive. Only load your own training files."""
 import json
 import os
+import tempfile
+import shutil
 from pathlib import Path
 
 from corpus import digest
@@ -29,10 +31,15 @@ def slots(root):
 
 def save(root, serial, writer):
     p = root / f"last{serial % 2}.pt"
-    tmp = p.with_suffix(".part")
-    writer(tmp)
-    checksum = digest(tmp)
-    os.replace(tmp, p)
+    # Stage on local SSD. Only touch the older slot, never the latest valid one.
+    with tempfile.TemporaryDirectory() as local:
+        tmp = Path(local) / "checkpoint.pt"
+        writer(tmp)
+        checksum = digest(tmp)
+        with tmp.open("rb") as src, p.open("wb") as dest:
+            shutil.copyfileobj(src, dest, length=8*1024*1024)
+        if digest(p) != checksum:
+            raise IOError("Drive checkpoint did not verify. Preserve the other slot.")
     put(p.with_suffix(".json"), {"serial": serial, "sha256": checksum})
     print("saved", p.name, serial, flush=True)
 

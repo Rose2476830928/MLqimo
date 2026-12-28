@@ -7,6 +7,7 @@ import json
 
 from baseline import git, check_branch
 from state import put
+from corpus import POETRY_SOURCES
 
 
 def export(root, split, dest):
@@ -36,7 +37,19 @@ def export(root, split, dest):
                history=[numeric(v,["epoch","step","train_loss","val_loss"]) for v in hist],
                split=split, metrics=numeric(scores,["n","loss","best_epoch","bleu_order","bleu",
                                                    "same_length","empty"]))
+    fields = ["n","bleu_order","bleu","same_length","empty"]
+    def groups(row):
+        return {tag:numeric(row["by_source"][tag],fields) for tag in POETRY_SOURCES
+                if tag in row.get("by_source",{})}
+    if cfg["task"] == "poetry":
+        out["by_source"] = groups(scores)
+        if split == "validation" and (root / "b0_validation.json").exists():
+            b0 = json.loads((root / "b0_validation.json").read_text())
+            out["b0_all_validation"] = dict(**numeric(b0,fields), by_source=groups(b0))
     target = dest / (root.name+"-"+split) / "metrics.json"
+    if target.is_file() and json.loads(target.read_text()) == out:
+        print("Verified existing summary", target)
+        return
     if target.exists() or len(json.dumps(out)) > 16000:
         raise ValueError("Existing result or too large")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -48,5 +61,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("root", type=Path)
     p.add_argument("--split", choices=["validation","test"], default="validation")
+    p.add_argument("--dest",type=Path,default=Path("results"))
     a = p.parse_args()
-    export(a.root, a.split, Path("results"))
+    export(a.root, a.split, a.dest)

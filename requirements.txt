@@ -2,3 +2,4 @@ transformers==4.55.4
 sentencepiece==0.2.1
 tokenizers==0.21.4
 protobuf==6.33.6
+huggingface-hub==0.36.2

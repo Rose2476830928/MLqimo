@@ -1,83 +1,55 @@
-# MLqimo 操作手册
+# 阶段 03 · T5 诗词训练卡
 
-## 先跑通一次
+只使用通用中文 [Langboat/mengzi-t5-base](https://huggingface.co/Langboat/mengzi-t5-base)。同一划分上比较同位置字符映射 B0 和微调 T5。先验收恢复，再正式训练。用户操作托管 Colab，助手根据去敏结果核对。Colab 本地运行时只用本机硬件。
 
-1. 打开 [云端 Notebook](https://colab.research.google.com/github/Rose2476830928/MLqimo/blob/exp/01-colab-baseline/notebooks/colab_baseline.ipynb)，如 Colab 无法解析包含斜杠的分支，从 [GitHub 文件页](../notebooks/colab_baseline.ipynb) 下载后在 Colab 上传。使用托管 GPU 运行时，优先 T4。在 Colab Secrets 中允许此可信笔记本访问已有 GITHUB_TOKEN。
-2. 依次执行 1–5。第 1 格确认 DATA 指向 Drive 中已整理好的 ZIP 或根目录。若文件在子目录，只调整 DATA。不要在 Git 目录下解压。第 2 格显示分支、代码 SHA。第 3 格安装依赖并检查 GPU 和单测。第 4 格核对划分和频数对照。第 5 格跑 1 步并主动暂停。
-3. 检查 Drive 中已有 config.json、progress.json、last1.pt 及同名校验文件。第 6 格在独立进程恢复。更严格的检查是在第 5 格后断开并删除运行时，重新分配相同环境，重跑 1–6。已有 RUN 会读回原 SHA 并跳过第 5 格。不要让两个运行时同时写入一个 RUN。
-4. 第 7 格查看结果。第 8 格仅用于 stable 最终测试，第 9 格预览公开摘要，第 10 格提交。三者默认关闭。初次验收执行至第 7 格即可。对联用另一个 RUN，改 TASK 为 couplet，重新执行 1–7。正式对联配置待吞吐实测。
+## 启动
 
-**解释运行位置**　托管模式在 Colab 云端 GPU 执行，断线后最重要的是 Drive 内已保存且校验通过的状态。Colab 本地运行时在自己的 Jupyter 或 Docker 中执行，使用本机 CPU，不能借用托管 GPU。只连接可信本地服务，只执行审核过的代码，服务 URL 中的 token 不可分享。本地直接使用 CLI，替换数据路径并跳过 drive.mount。参见 [Google 的运行时说明](https://research.google.com/colaboratory/local-runtimes.html)。
+打开 [Notebook](../notebooks/colab_baseline.ipynb)，选择托管 GPU，允许此笔记本读取已配置的 GITHUB_TOKEN。凭证不写进远端地址或输出。首次创建 stable 或回传指标需要该仓库 Contents 写入权限，已存在并匹配的 stable 只需读取。不要公开带输出的笔记本。
 
-## 目录与分支
+数据默认取 MyDrive/MLqimo/poetry_full.zip。缺少这一文件时搜索 MLqimo 根目录和下一层的 ZIP、目录。候选不唯一时在第 1 格指定 DATA。ZIP 允许带外层目录。只读 poetry/train.jsonl、val.jsonl、test.jsonl，不执行压缩包中的代码。每行必须有 x、y 正文和 sources 来源列表，兼容 source 和 Sematic 拼写。只有原始问答文件时先恢复原清洗与划分，不能把释义当续写目标。
 
-| 位置 | 内容 |
-|---|---|
-| 本地 MLqimo | Git 工作树。baseline.py 为命令入口，corpus.py 读数据与评分，state.py 管保存，publish.py 导出 |
-| Colab /content/ml-*/MLqimo | 每次新会话从指定分支新克隆。代码固定到实际 commit，非持久化 |
-| Drive /MyDrive/MLqimo/poetry_full.zip | 数据包中应唯一包含 poetry 或 couplet 下 train.jsonl、val.jsonl、test.jsonl。允许外层目录。忽略包内旧脚本 |
-| Drive /MyDrive/MLqimo/runs_v2/<RUN>/ | 配置、截断数、检查点、各轮权重、私有预测与汇总。不要把此目录初始化为仓库 |
-| Git results/<RUN>-validation/metrics.json | 汇总指标、超参数、提交、模型修订和数据哈希。测试另用 -test 目录 |
+| 格 | 做什么 | 观察什么 |
+|---|---|---|
+| 1–3 | 挂载 Drive，克隆 exp/03-t5-poetry，安装依赖，运行 13 个测试 | 托管 GPU、提交 SHA、测试通过。保留云端自带 torch。不要写入 Git 身份 |
+| 4 | 三库覆盖、去标点后空值和整诗重叠检查、完整 B0 验证 | 6,828 减 22 或 6,806 减 0，最终 6,806 / 837 / 824。B0 的 n=837。共同片段需回查，整诗重叠会报错 |
+| 5 | 小样 32 条训练，第一步后主动暂停 | progress.json 的 step=1，offset=8，last1.pt 与校验元数据可读 |
+| 6 | 新进程恢复到 step 4 并验证 8 条 | 首次应有 resumed 0 8 1。若要验证跨会话，先在第 5 格结束后断开运行时，再重跑 1–6 |
+| 7 | 展示损失、预测、截断与未知词、校验恢复证据 | n=8，损失有限，输出不可全部为空。人工查看重复和输入方向。小样 BLEU 为零也可能是无四元组命中 |
+| 8 | 确认后才将 START_FULL 设为 True。首次会创建 stable，再克隆 stable，核验小样与数据后启动全量训练 | 已有 stable 只读核对，代码不同则停。不会改 main，不继承小样训练后的参数。续训自动读完整状态 |
+| 9 | 展示全量验证表、三来源结果、样例和损失曲线 | 3 轮，累计 213、426、639 步。B0 与 T5 均为 837 条。多来源分组不能相加 |
+| 10 | 默认为关闭。预览第 7 或 9 格汇总后才可开启 PUSH | 仅将审核过的 results/编号-validation/metrics.json 提交至本次训练分支，无身份或分支前移会停，不强推 |
 
-原始诗词指令文件不能直接传入。每行须有非空字符串 x、y。诗词还应有来源列表 sources。若无来源，程序打印空计数，须补齐来源再做分库分析。源文件若用其他键名，先核对语义，在独立分支改读取器，不自动把情感标签当成续写目标。
+第 4 格的删除规则是训练目标与验证或测试目标完全一致时排除该训练记录。行数吻合不能证明旧脚本采用同一规则。正式运行前确认原清洗记录并私下抽查各库训练样本的前后半、标点和 HTML。没有旧记录时，标明本版筛选规则和数据哈希，不能宣称复现旧版。测试只做静态泄漏检查，本 Notebook 不执行测试评分。
 
-**分支策略**　当前 exp/01-colab-baseline 只做小样。后续从已确认的基点开 exp/02-... 等同级分支，按需合入 develop。验收通过后再建立或推进 stable，生产训练只认 stable。最终以获确认的提交发起到 main 的定稿合并。每次改代码新建阶段分支，不用更换 RUN 代替版本管理。
+## 固定配置与结果
 
-### 本地开发（在新目录执行一次）
+| 设置 | 小样 | 正式 |
+|---|---|---|
+| 训练 / 验证 | 32 / 8 | 6,806 / 837 |
+| micro / 有效 batch | 2 / 8 | 2 / 32 |
+| 轮数 / 更新步数 | 1 / 4 | 3 / 639 |
+| 目标 | 证明训练、恢复与生成能执行 | 最低验证损失选最佳轮次，同分取最早 |
+
+种子 42，FP32，AdamW 恒定学习率 5e-5，权重衰减 0.01，梯度范数上限 1。每个有效批次按非填充目标 token 数加权计算交叉熵。输入和目标各限 256 tokens，贪心生成最多 256 个新 token。评分对照完整参考，去掉空白和 Unicode 标点，字符级单参考语料 BLEU-4 无平滑，另报等长率与空输出数。三库均参与训练，每首诗总分只计一次。B0 始终用完整训练与验证集，小样不可直接与其比较。
+
+所有产物位于 Drive 的 MLqimo/runs_v3。默认小样 t5_poetry_smoke_01，正式 t5_poetry_full_01。开始前检查容量。FP32 AdamW 完整恢复点约为权重体积的三倍，按一次小样和正式训练合计约 13 份单模型权重预留并额外留余量。以实际文件和 Drive 配额为准，临时写入还需要云端本地磁盘空间。
+
+- config.json 记录运行配置、代码提交、模型版本、软件、数据哈希和来源。truncation.json 统计截断样本和未知 token。loss.jsonl 记录分批损失，history.json 在每轮后记录训练与验证损失。
+- 正式训练在第 1 步、距上次保存约 600 秒后的更新步和每轮验证前后保存。先写云端临时磁盘，轮换到 Drive 中两个槽位并校验。包含模型、优化器、随机状态、历史、轮次、步数和偏移。小样只留主动暂停的第 1 步恢复点，最终看 history.json 和 validation.json。
+- epochN.pt 为各轮权重。validation.json 为最佳轮次汇总，b0_validation.json 为完整字符对照。validation_private.json 含文本，只留 Drive。生成每 32 条暂存，完成后清理本次临时缓存。第 9 格保存 loss.png。
+- summaries/编号-validation/metrics.json 是可回传的数字摘要。无 Git 身份时保留此文件供本地已配置的 Git 提交。不要粘贴密钥、私人路径或整份日志。
+
+## 断线和版本
+
+重新打开同一份笔记本，保持 SERIES，依次运行 1–7，正式训练再运行 8–9。程序从小样配置定位提交，已完成的训练会跳过。不要只重跑第 8 格，也不要让两个会话写同一个 RUN。恢复时需一致的硬件、环境、提交和数据。两个槽均失效时停止，首先确认 Drive 已完成同步。首次保存前失败则保留目录并换编号。若改代码或参数，另开实验分支和编号。若 stable 已指向另一版，先在 GitHub 比较和验收，禁止强制覆盖。
+
+本地 CPU 开发可从仓库外执行以下命令。没有深度学习依赖时小型 T5 集成测试会跳过，其余检查仍可执行。
 
 ```bash
-git clone -b exp/01-colab-baseline https://github.com/Rose2476830928/MLqimo.git
+git clone -b exp/03-t5-poetry https://github.com/Rose2476830928/MLqimo.git
 cd MLqimo
-git rev-parse HEAD
 python -m unittest discover -s tests -v
-python baseline.py audit --data ../poetry_full.zip --out ../runs_v2 --run audit01
+python baseline.py audit --mode full --task poetry --data ../poetry_full.zip --out ../runs_v3 --run audit03
 ```
 
-以上使用 Python 3.11+ 和 Git，无需本地 PyTorch。数据路径按实际位置调整。下一阶段示例，编辑对应文件之后执行提交部分。
-
-```bash
-git switch -c exp/02-data-review
-# 编辑并检查后
-python -m unittest discover -s tests -v
-git add -- corpus.py tests/test_workflow.py
-git diff --cached --stat
-git diff --cached --check
-git commit -m "Review split checks and tests"
-git push -u origin HEAD
-```
-
-### Colab 命令速查
-
-第 1–3 格负责挂载、认证、克隆、安装和检查。第 2 格用临时 GIT_ASKPASS 读取仅传给 Git 子进程的 Secret，实际调用 git clone -b 指定分支。远端 URL 不含凭证。每次新会话均需从第 1 格开始。在已执行第 4 格的环境中，下列命令分别对应一次小样的三个步骤，无需与第 5–6 格重复运行。
-
-```python
-experiment("audit")
-experiment("train", "--pause")  # 只限全新 smoke RUN
-experiment("resume")             # 应看到 resumed 0 8 1，随后到 step 4
-```
-
-正式训练仅在 stable 通过小样后，将第 1 格设为 BRANCH="stable"、MODE="full"、TASK="poetry"，更换 RUN，例如 t5_p_v2_01。第 5 格将连续训练，第 6 格只恢复未完成训练。重新复现实验使用新 RUN，将原 config.json 中 commit、revision 分别填入 PIN、REVISION，使用同一数据哈希和运行环境。新会话的驱动、硬件及内核存在差异，不能保证浮点逐位一致。依赖版本不匹配时优先恢复原环境。
-
-## 前后检查清单
-
-**启动前**
-
-- [ ] 确认是云端 GPU、正确分支、干净提交和独立 RUN，保留旧 t5_p01。旧检查点未验证兼容，不直接转入本流程。
-- [ ] 检查 Drive 容量。FP32 AdamW 同时保留两个完整状态、写入中的临时状态和逐轮权重，建议预留约 15 GB 或按实测大小另加余量。空间不足先处理容量。
-- [ ] 检查数据哈希、来源覆盖、输入输出方向和截断。诗词允许 6,828 经后半诗完全一致过滤至 6,806，或输入已为 6,806，验证 837，测试 824。对联预期 719,195 / 37,742 / 4,000。程序检查整诗精确跨集重复和对联跨集同上联。近似重复另需原始清洗证据。
-- [ ] 不用测试集选参数。读取测试文本仅为既有划分和泄漏核查，测试评价单独受控。
-
-**完成后**
-
-- [ ] 小样从 step 1 的 offset 8 恢复至 step 4，累计处理 32 条。history.json 有 1 轮且损失有限，validation.json 中 n=8，检查 empty 和 validation_private.json 文本。小样用于流程验收，不证明泛化。
-- [ ] 正式模型以验证损失最低轮次为准，平局选最早。history.json 记录按有效 token 加权的训练及验证损失。仅在比较方案冻结后运行第 8 格。
-- [ ] 每个优化器步结束检查是否距上次保存达到 600 秒，另在轮末验证前后保存。写入时轮替两个槽位，记录 SHA-256。中断后选择校验通过的最新槽，均失效则停止。检查点包含模型、AdamW、随机状态、轮次、偏移、损失累计和历史。按种子和轮次重建顺序，学习率恒定，无调度器或混合精度缩放器。只加载自己可信 Drive 的文件。
-- [ ] 如果首次保存前中断，保留故障目录，换新 RUN。若观察到 OOM，记录阶段与批量后另起分支调整，不在原 RUN 改配置。
-- [ ] 只允许经审核的轻量汇总进入 Git。第 9 格按白名单导出，单份上限约 16 KB。运行输出、原始日志、路径、预测文本、数据和权重留在 Drive。额外曲线或日志需先脱敏审查并单独调整白名单。
-- [ ] 第 10 格检查现有身份和分支。失败时检查 git var GIT_AUTHOR_IDENT 和 git var GIT_COMMITTER_IDENT 的返回状态，不设置身份，不粘贴输出到公开 Issue。无身份时将预览出的单份 metrics.json 下载到已有身份的本地同分支对应路径，核对其 commit，再只提交这个文件。分支已前移时保留原训练 SHA 并在最新同分支提交汇总，绝不强推。
-
-## 结果追踪与故障记录
-
-第 7 格的 config.json 保存实际代码、模型 revision、软件版本、GPU、原始划分哈希与过滤数量。progress.json 仅说明上次成功保存的位置。history.json 在训练轮次都结束后写入。validation.json 存在表示已完成生成和评价。再次运行第 6 格不会覆盖已完成结果。
-
-每阶段 Issue 使用“问题与证据 / 原因 / 修改与提交 / 复现步骤 / 验收结果 / 未决事项”。只填写去敏内容。记录负面结果。报告、Issue 和提交号三者相互对应。
+阶段验收记录写入对应 Issue。提供提交号、删除数、来源计数、恢复步、训练和验证损失、生成条数与空输出数。合成测试与真实结果分开记录。
