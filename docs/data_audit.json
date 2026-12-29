@@ -1,0 +1,72 @@
+{
+  "poetry": {
+    "sha256": {
+      "train": "800d56c52e5be4ba1929d62944619f9237b1d556110806d8b148ecac06876580",
+      "val": "bf15f5fe670f870781d7cc82d530d0fb32044bb6c19413780f0bc3aaaafe44c8",
+      "test": "4977e12cf6161f54c80ea1c4e234cd9cdb5a77c69bc465592d0fa4d99cfa1a51"
+    },
+    "sizes": {
+      "train": 6806,
+      "val": 837,
+      "test": 824
+    },
+    "removed": 0,
+    "sources": {
+      "train": {
+        "Emotional Inference": 6326,
+        "Semantic Interpretation": 2783,
+        "Term Interpretation": 2230
+      },
+      "val": {
+        "Emotional Inference": 782,
+        "Semantic Interpretation": 326,
+        "Term Interpretation": 264
+      },
+      "test": {
+        "Emotional Inference": 774,
+        "Semantic Interpretation": 309,
+        "Term Interpretation": 275
+      }
+    },
+    "common_fragments": {
+      "train/val": {
+        "x": 0,
+        "y": 0
+      },
+      "train/test": {
+        "x": 0,
+        "y": 0
+      },
+      "val/test": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "b0_validation": {
+      "n": 837,
+      "bleu_order": 4,
+      "bleu": 0.32308,
+      "same_length": 0.6762246117084827,
+      "empty": 0
+    }
+  },
+  "couplet": {
+    "sha256": {
+      "train": "6785290cd2bd21a10f4d66d99684a54ce924f6f758eaab46b9fcae8c7585793f",
+      "val": "90963cba6db80dfca2b302d77a7817ec4698d2fa31aa7e844ec910c380c2a783",
+      "test": "356d84969ff58d51592b3a28b7f420909ac6a320cf5a2b8edd0f21d3af545bd1"
+    },
+    "sizes": {
+      "train": 719195,
+      "val": 37742,
+      "test": 4000
+    },
+    "removed": 0
+  },
+  "prepack_removed": {
+    "raw_train": 6828,
+    "removed_exact": 17,
+    "removed_normalized_only": 5,
+    "final_train": 6806
+  }
+}

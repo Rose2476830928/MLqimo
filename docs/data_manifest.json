@@ -1,0 +1,65 @@
+{
+  "version": "poetry-normalized-target-v1",
+  "seed": 42,
+  "counts": {
+    "poetry/train": 6806,
+    "poetry/val": 837,
+    "poetry/test": 824,
+    "couplet/test": 4000,
+    "couplet/val": 37742,
+    "couplet/train": 719195
+  },
+  "sources": {
+    "poetry/train": {
+      "Emotional Inference": 6326,
+      "Semantic Interpretation": 2783,
+      "Term Interpretation": 2230
+    },
+    "poetry/val": {
+      "Emotional Inference": 782,
+      "Semantic Interpretation": 326,
+      "Term Interpretation": 264
+    },
+    "poetry/test": {
+      "Emotional Inference": 774,
+      "Semantic Interpretation": 309,
+      "Term Interpretation": 275
+    },
+    "couplet/test": {
+      "couplet": 4000
+    },
+    "couplet/val": {
+      "couplet": 37742
+    },
+    "couplet/train": {
+      "couplet": 719195
+    }
+  },
+  "member_sha256": {
+    "couplet/test.jsonl": "356d84969ff58d51592b3a28b7f420909ac6a320cf5a2b8edd0f21d3af545bd1",
+    "couplet/train.jsonl": "6785290cd2bd21a10f4d66d99684a54ce924f6f758eaab46b9fcae8c7585793f",
+    "couplet/val.jsonl": "90963cba6db80dfca2b302d77a7817ec4698d2fa31aa7e844ec910c380c2a783",
+    "poetry/test.jsonl": "4977e12cf6161f54c80ea1c4e234cd9cdb5a77c69bc465592d0fa4d99cfa1a51",
+    "poetry/train.jsonl": "800d56c52e5be4ba1929d62944619f9237b1d556110806d8b148ecac06876580",
+    "poetry/val.jsonl": "bf15f5fe670f870781d7cc82d530d0fb32044bb6c19413780f0bc3aaaafe44c8"
+  },
+  "raw_input_sha256": {
+    "CCPotery/CCPotery-main/Emotional Inference/train.json": "972ec6c2c49fce0f47b821433e51e823070d09c3ea5b8c0571808a69f15aab2d",
+    "CCPotery/CCPotery-main/Semantic Interpretation/train.json": "d20dfc583c4ca76c537bab5187ee7f40897ce9c60b18a2126ad71f176bc16187",
+    "CCPotery/CCPotery-main/Term Interpretation/train.json": "183059885017199f1774146cf55f88366e052867565b447c768603a81ed45745",
+    "couplet/test/in.txt": "93eaba3ec04c17b62fdc9b81207ad65fd1666fc3ff39527d7e2fe9e63cd9699c",
+    "couplet/test/out.txt": "d8223fdbbd7c19357b680ee0d24557fb66264c797afe287cbf1b4f53e1467e04",
+    "couplet/train/in.txt": "17676282aef623b378caa8e47bbde5494631d473e26c4096a2fb6f59fa943067",
+    "couplet/train/out.txt": "410821215b3424679a7f0e4f8bdf8f4571edee0a52b997d8b3917a572685125b"
+  },
+  "preprocessor_sha256": "90679aa2bd2caf3d783a4e34c5397a70b4dfd91698dbcf9aede00a67573f3e0e",
+  "note": "Rebuild from raw with original grouped split, then remove TRAIN rows whose punctuation/whitespace-stripped target occurs in validation or test. No validation/test rows modified. 17 exact + 5 normalized-only = 22. Not proof of byte-identical historical data.",
+  "poetry_filter": {
+    "raw_train": 6828,
+    "removed_exact": 17,
+    "removed_normalized_only": 5,
+    "final_train": 6806
+  },
+  "zip_sha256": "bc0e57b781050dd2d59f6d57bd2eeeb58e93b095581cf530c6e4d0283b8be53c",
+  "zip_bytes": 29660170
+}
