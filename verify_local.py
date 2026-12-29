@@ -3,6 +3,17 @@ import argparse, json
 from pathlib import Path
 from workflow import rows_from,stats,get,load_ck,SPECS
 from corpus import digest,count_baseline
+def overlap(rows,pred):
+    """Table 6: corpus clipped match count, denominator and covered poems."""
+    from collections import Counter
+    out=[]
+    for n in range(1,5):
+        def grams(s):
+            return Counter(s[i:i+n] for i in range(len(s)-n+1))
+        counts=[sum((grams(x)&grams(y)).values()) for x,(_,y,_) in zip(pred,rows)]
+        out.append([sum(counts),sum(max(0,len(x)-n+1) for x in pred),sum(h>0 for h in counts)])
+    return out
+
 def verify(root,data):
     s=get(root/'summary.json')
     lock=get(root/'lock.json')
@@ -22,7 +33,10 @@ def verify(root,data):
         for split in ('val','test'):
             rows=rows_from(data,task,split)
             part=r if split=='val' else s['test'][task]
-            assert stats(rows,count_baseline(tr,rows),task)==part['B0']
+            baseline=count_baseline(tr,rows)
+            assert stats(rows,baseline,task)==part['B0']
+            if split=='test' and task=='poetry':
+                print('B0 (hits, total, poems)',overlap(rows,baseline))
             checks+=1
             if split=='test':
                 assert part['lock']==digest(root/'lock.json') and part['name']==r['selected']
@@ -31,6 +45,8 @@ def verify(root,data):
                     file=('test_' if split=='test' else '')+mode+'_private.json'
                     pred=get(root/model/file)
                     assert stats(rows,pred,task)==met[mode], [task,model,mode]
+                    if split=='test' and task=='poetry' and mode=='block':
+                        print('GRU (hits, total, poems)',overlap(rows,pred))
                     if mode!='free':
                         assert all(len(x)==len(p) for (x,y,t),p in zip(rows,pred))
                     checks+=1
