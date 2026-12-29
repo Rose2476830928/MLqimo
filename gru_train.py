@@ -6,6 +6,7 @@ import math
 import os
 import platform
 import random
+import statistics
 import re
 import subprocess
 import time
@@ -15,7 +16,7 @@ from pathlib import Path
 import torch
 from torch import nn
 from torch.nn.utils.rnn import pad_sequence, pack_padded_sequence, pad_packed_sequence
-from corpus import load, score, by_source, count_baseline, sample, digest
+from corpus import load, score, by_source, count_baseline, sample, digest, chars
 
 PAD, BOS, EOS, UNK = range(4)
 DATA_SHA = "bc0e57b781050dd2d59f6d57bd2eeeb58e93b095581cf530c6e4d0283b8be53c"
@@ -89,7 +90,7 @@ def run(a):
     if a.mode == "full" and (git("branch", "--show-current") != "stable" or git("status", "--porcelain") != ""):
         raise ValueError("Full/test requires a clean, accepted stable checkout.")
     if a.action == "test" and a.mode != "full":
-        raise ValueError("No test in smoke.")
+        raise ValueError("No test in smoke or diagnostic.")
     if a.pause and (a.action != "train" or a.mode != "smoke"):
         raise ValueError("pause only for fresh smoke")
     if min(a.batch, a.dim, a.epochs, a.limit, a.threads) < 1 or a.limit < 3 or a.lr <= 0 or a.train_size < 0:
@@ -106,10 +107,15 @@ def run(a):
     ds, info = load(a.data, a.task)
     if a.task == "poetry" and any(any(v.values()) for v in info["common_fragments"].values()):
         raise ValueError("Unexpected normalized fragment overlap")
-    train = sample(ds["train"], 256) if a.mode == "smoke" else (sample(ds["train"], a.train_size) if a.train_size else ds["train"])
-    val = sample(ds["val"], 32) if a.mode == "smoke" else ds["val"]
-    if a.mode == "smoke" and a.train_size:
-        raise ValueError("Smoke has fixed 256 train / 32 validation")
+    if a.mode == "diagnostic":
+        if a.task != "poetry" or a.train_size:
+            raise ValueError("Diagnostic is frozen to poetry 1024 train / 128 val")
+        train, val = sample(ds["train"], 1024), sample(ds["val"], 128)
+    else:
+        train = sample(ds["train"], 256) if a.mode == "smoke" else (sample(ds["train"], a.train_size) if a.train_size else ds["train"])
+        val = sample(ds["val"], 32) if a.mode == "smoke" else ds["val"]
+        if a.mode == "smoke" and a.train_size:
+            raise ValueError("Smoke has fixed 256 train / 32 validation")
     vocab = sorted(set(c for x,y,_ in train for c in x+y))
     stoi = {c:i+4 for i,c in enumerate(vocab)}
     def ids(s, target=False):
@@ -132,6 +138,8 @@ def run(a):
                optimizer="Adam",clip=1.0,decode="greedy",torch=str(torch.__version__),
                python=platform.python_version(),hardware=torch.cuda.get_device_name() if device=="cuda" else platform.processor(),
                code_sha=digest(Path(__file__)),corpus_sha=digest(Path(__file__).with_name("corpus.py")))
+    if a.mode == "diagnostic":
+        cfg["subset_sha256"] = {name:hashlib.sha256(json.dumps(rows,ensure_ascii=False,separators=(",",":")).encode("utf8")).hexdigest() for name,rows in (("train",train),("val",val))}
     model = Model(len(vocab)+4,a.dim,a.model=="gru-attn").to(device)
     opt = torch.optim.Adam(model.parameters(),lr=a.lr)
     loss_fn = nn.CrossEntropyLoss(ignore_index=PAD,reduction="sum")
@@ -180,6 +188,16 @@ def run(a):
             monitor()
         if not math.isfinite(sums/nt): raise ValueError("nonfinite validation")
         return sums/nt,preds
+    def diagnostic_stats(rows,preds):
+        norm = [chars(p) for p in preds]
+        ref = [chars(r[1]) for r in rows]
+        ratios = [len(p)/max(1,len(r)) for p,r in zip(norm,ref)]
+        bigrams = [Counter(zip(p,p[1:])) for p in norm]
+        return dict(unique_outputs=len(set(norm)),median_length_ratio=statistics.median(ratios),
+                    median_pred_chars=statistics.median(map(len,norm)),median_ref_chars=statistics.median(map(len,ref)),
+                    empty_output_rate=sum(not p for p in norm)/len(norm),
+                    repeated_bigram_share=sum(sum(c-1 for c in counts.values()) for counts in bigrams)/max(1,sum(max(0,len(p)-1) for p in norm)),
+                    unknown_output_chars=sum(p.count("�") for p in norm))
     def report(split,rows):
         best=min(history,key=lambda h:h["val_loss"])
         model.load_state_dict(torch.load(root/best["file"],map_location=device,weights_only=True))
@@ -190,6 +208,7 @@ def run(a):
                      sampled_peak_rss_bytes=rss,train_step_sec=train_sec,
                      train_samples_per_sec=(len(train)*len(history)/train_sec if train_sec else None))
         if a.task=="poetry": metrics["by_source"]=by_source(rows,preds,order_n)
+        if a.mode=="diagnostic": metrics["generation_diagnostics"]=diagnostic_stats(rows,preds)
         if device=="cuda": metrics["peak_cuda_allocated_bytes"]=torch.cuda.max_memory_allocated()
         atomic_json(root/(split+"_private.json"),[dict(x=r[0],y=r[1],pred=p,sources=r[2]) for r,p in zip(rows,preds)])
         atomic_json(root/(split+".json"),metrics)
@@ -206,6 +225,7 @@ def run(a):
         bp=count_baseline(train,val)
         bm=score(val,bp,order_n)
         if a.task=="poetry": bm["by_source"]=by_source(val,bp,order_n)
+        if a.mode=="diagnostic": bm["generation_diagnostics"]=diagnostic_stats(val,bp)
         atomic_json(root/"b0_validation.json",bm)
     else:
         if json.loads((root/"config.json").read_text(encoding="utf8"))!=cfg:
@@ -261,7 +281,7 @@ if __name__=="__main__":
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--run",required=True)
     p.add_argument("--task",choices=["poetry","couplet"],default="poetry")
-    p.add_argument("--mode",choices=["smoke","full"],default="smoke")
+    p.add_argument("--mode",choices=["smoke","diagnostic","full"],default="smoke")
     p.add_argument("--device",choices=["auto","cpu","cuda"],default="auto")
     p.add_argument("--model",choices=["gru-attn","gru"],default="gru-attn")
     p.add_argument("--batch",type=int,default=16)
