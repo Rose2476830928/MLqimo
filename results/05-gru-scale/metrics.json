@@ -1,0 +1,245 @@
+{
+  "config": {
+    "task": "poetry",
+    "mode": "diagnostic",
+    "model": "gru-attn",
+    "device": "cpu",
+    "precision": "fp32",
+    "seed": 42,
+    "batch": 16,
+    "dim": 256,
+    "epochs": 5,
+    "limit": 257,
+    "lr": 0.001,
+    "threads": 10,
+    "train_size": 1024,
+    "val_size": 128,
+    "data": {
+      "sha256": {
+        "train": "800d56c52e5be4ba1929d62944619f9237b1d556110806d8b148ecac06876580",
+        "val": "bf15f5fe670f870781d7cc82d530d0fb32044bb6c19413780f0bc3aaaafe44c8",
+        "test": "4977e12cf6161f54c80ea1c4e234cd9cdb5a77c69bc465592d0fa4d99cfa1a51"
+      },
+      "sizes": {
+        "train": 6806,
+        "val": 837,
+        "test": 824
+      },
+      "removed": 0,
+      "sources": {
+        "train": {
+          "Emotional Inference": 6326,
+          "Semantic Interpretation": 2783,
+          "Term Interpretation": 2230
+        },
+        "val": {
+          "Emotional Inference": 782,
+          "Semantic Interpretation": 326,
+          "Term Interpretation": 264
+        },
+        "test": {
+          "Emotional Inference": 774,
+          "Semantic Interpretation": 309,
+          "Term Interpretation": 275
+        }
+      },
+      "common_fragments": {
+        "train/val": {
+          "x": 0,
+          "y": 0
+        },
+        "train/test": {
+          "x": 0,
+          "y": 0
+        },
+        "val/test": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    "zip_sha": "bc0e57b781050dd2d59f6d57bd2eeeb58e93b095581cf530c6e4d0283b8be53c",
+    "dropout": 0.2,
+    "optimizer": "Adam",
+    "clip": 1,
+    "decode": "greedy",
+    "torch": "2.12.0+cpu",
+    "python": "3.11.9",
+    "hardware": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "code_sha": "83ea8fd3114841938e6d9d9ac61743fc85ecb5efc87543b4c8308544e3fd97f7",
+    "corpus_sha": "a6ab0d81d556fcc1db1060c6172b5f4afa03ac841d241c292e6f4f25e380aa7b",
+    "subset_sha256": {
+      "train": "0cd4fe6e2e171816dc44a536eff188877db41603bc24272360187c556e26f885",
+      "val": "c7ea54ffab9119ef1372782e58d92837e886440f592d85abfab0b11ef67c4646"
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 64,
+      "train_loss": 6.823535261507685,
+      "val_loss": 6.328847362047497,
+      "file": "epoch1.pt"
+    },
+    {
+      "epoch": 2,
+      "step": 128,
+      "train_loss": 6.139056443106665,
+      "val_loss": 6.202387690567298,
+      "file": "epoch2.pt"
+    },
+    {
+      "epoch": 3,
+      "step": 192,
+      "train_loss": 5.828644400913527,
+      "val_loss": 6.118407348988702,
+      "file": "epoch3.pt"
+    },
+    {
+      "epoch": 4,
+      "step": 256,
+      "train_loss": 5.5096887010817195,
+      "val_loss": 6.0604848552144075,
+      "file": "epoch4.pt"
+    },
+    {
+      "epoch": 5,
+      "step": 320,
+      "train_loss": 5.223271092175711,
+      "val_loss": 6.056748341077502,
+      "file": "epoch5.pt"
+    }
+  ],
+  "validation": {
+    "n": 128,
+    "bleu_order": 4,
+    "bleu": 0,
+    "same_length": 0.0078125,
+    "empty": 0,
+    "loss": 6.056748341077502,
+    "best_epoch": 5,
+    "evaluation_sec": 1.0286805999930948,
+    "params": 3911644,
+    "sampled_peak_rss_bytes": 712859648,
+    "train_step_sec": 96.87268230022164,
+    "train_samples_per_sec": 52.85287738944218,
+    "by_source": {
+      "Emotional Inference": {
+        "n": 116,
+        "bleu_order": 4,
+        "bleu": 0,
+        "same_length": 0.008620689655172414,
+        "empty": 0
+      },
+      "Semantic Interpretation": {
+        "n": 51,
+        "bleu_order": 4,
+        "bleu": 0,
+        "same_length": 0,
+        "empty": 0
+      },
+      "Term Interpretation": {
+        "n": 45,
+        "bleu_order": 4,
+        "bleu": 0,
+        "same_length": 0,
+        "empty": 0
+      }
+    },
+    "generation_diagnostics": {
+      "unique_outputs": 51,
+      "median_length_ratio": 0.30625,
+      "median_pred_chars": 8,
+      "median_ref_chars": 28,
+      "empty_output_rate": 0,
+      "repeated_bigram_share": 0.1572052401746725,
+      "unknown_output_chars": 0
+    }
+  },
+  "b0_validation": {
+    "n": 128,
+    "bleu_order": 4,
+    "bleu": 0,
+    "same_length": 0.7890625,
+    "empty": 0,
+    "by_source": {
+      "Emotional Inference": {
+        "n": 116,
+        "bleu_order": 4,
+        "bleu": 0,
+        "same_length": 0.7844827586206896,
+        "empty": 0
+      },
+      "Semantic Interpretation": {
+        "n": 51,
+        "bleu_order": 4,
+        "bleu": 0,
+        "same_length": 0.8235294117647058,
+        "empty": 0
+      },
+      "Term Interpretation": {
+        "n": 45,
+        "bleu_order": 4,
+        "bleu": 0,
+        "same_length": 0.8666666666666667,
+        "empty": 0
+      }
+    },
+    "generation_diagnostics": {
+      "unique_outputs": 128,
+      "median_length_ratio": 1,
+      "median_pred_chars": 28,
+      "median_ref_chars": 28,
+      "empty_output_rate": 0,
+      "repeated_bigram_share": 0.028487947406866325,
+      "unknown_output_chars": 0
+    }
+  },
+  "truncation": {
+    "train_0": {
+      "truncated": 0,
+      "unknown": 0
+    },
+    "train_1": {
+      "truncated": 0,
+      "unknown": 0
+    },
+    "val_0": {
+      "truncated": 0,
+      "unknown": 71
+    },
+    "val_1": {
+      "truncated": 0,
+      "unknown": 51
+    }
+  },
+  "progress": {
+    "epoch": 5,
+    "offset": 0,
+    "step": 320
+  },
+  "posthoc": {
+    "posthoc_bleu": {
+      "GRU": {
+        "BLEU-1": 0.60566,
+        "BLEU-2": 0.1249,
+        "BLEU-3": 0,
+        "BLEU-4": 0
+      },
+      "B0": {
+        "BLEU-1": 10.20071,
+        "BLEU-2": 2.22878,
+        "BLEU-3": 0.72082,
+        "BLEU-4": 0
+      }
+    },
+    "n_length_ratio_below_half": 106,
+    "n_length_ratio_above_1_5": 0,
+    "checkpoint_readable": true
+  },
+  "gate": {
+    "engineering": "PASS",
+    "generation_quality": "FAIL length ratio outside frozen range; BLEU4 ties B0 at zero, very low same-length and repeated bigrams",
+    "test_scored": false
+  }
+}
