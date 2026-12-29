@@ -1,4 +1,4 @@
-# 阶段 03 · T5 诗词训练卡
+# 阶段 04 · T5 诗词训练卡
 
 只使用通用中文 [Langboat/mengzi-t5-base](https://huggingface.co/Langboat/mengzi-t5-base)。同一划分上比较同位置字符映射 B0 和微调 T5。先验收恢复，再正式训练。用户操作托管 Colab，助手根据去敏结果核对。Colab 本地运行时只用本机硬件。
 
@@ -6,11 +6,11 @@
 
 打开 [Notebook](../notebooks/colab_baseline.ipynb)，选择托管 GPU，允许此笔记本读取已配置的 GITHUB_TOKEN。凭证不写进远端地址或输出。首次创建 stable 或回传指标需要该仓库 Contents 写入权限，已存在并匹配的 stable 只需读取。不要公开带输出的笔记本。
 
-数据默认取 MyDrive/MLqimo/poetry_full.zip。缺少这一文件时搜索 MLqimo 根目录和下一层的 ZIP、目录。候选不唯一时在第 1 格指定 DATA。ZIP 允许带外层目录。只读 poetry/train.jsonl、val.jsonl、test.jsonl，不执行压缩包中的代码。每行必须有 x、y 正文和 sources 来源列表，兼容 source 和 Sematic 拼写。只有原始问答文件时先恢复原清洗与划分，不能把释义当续写目标。
+自动递归搜索 MyDrive/MLqimo，跳过权重和运行输出。ZIP 支持根目录三份 JSONL 或内嵌 poetry 目录。候选不唯一时在第 1 格指定 DATA。ZIP 允许带外层目录。只读 poetry/train.jsonl、val.jsonl、test.jsonl，不执行压缩包中的代码。每行必须有 x、y 正文和 sources 来源列表，兼容 source 和 Sematic 拼写。只有原始问答文件时先恢复原清洗与划分，不能把释义当续写目标。
 
 | 格 | 做什么 | 观察什么 |
 |---|---|---|
-| 1–3 | 挂载 Drive，克隆 exp/03-t5-poetry，安装依赖，运行 13 个测试 | 托管 GPU、提交 SHA、测试通过。保留云端自带 torch。不要写入 Git 身份 |
+| 1–3 | 挂载 Drive，克隆 exp/04-drive-discovery，安装依赖，运行 13 个测试 | 托管 GPU、提交 SHA、测试通过。保留云端自带 torch。不要写入 Git 身份 |
 | 4 | 三库覆盖、去标点后空值和整诗重叠检查、完整 B0 验证 | 6,828 减 22 或 6,806 减 0，最终 6,806 / 837 / 824。B0 的 n=837。共同片段需回查，整诗重叠会报错 |
 | 5 | 小样 32 条训练，第一步后主动暂停 | progress.json 的 step=1，offset=8，last1.pt 与校验元数据可读 |
 | 6 | 新进程恢复到 step 4 并验证 8 条 | 首次应有 resumed 0 8 1。若要验证跨会话，先在第 5 格结束后断开运行时，再重跑 1–6 |
@@ -46,7 +46,7 @@
 本地 CPU 开发可从仓库外执行以下命令。没有深度学习依赖时小型 T5 集成测试会跳过，其余检查仍可执行。
 
 ```bash
-git clone -b exp/03-t5-poetry https://github.com/Rose2476830928/MLqimo.git
+git clone -b exp/04-drive-discovery https://github.com/Rose2476830928/MLqimo.git
 cd MLqimo
 python -m unittest discover -s tests -v
 python baseline.py audit --mode full --task poetry --data ../poetry_full.zip --out ../runs_v3 --run audit03

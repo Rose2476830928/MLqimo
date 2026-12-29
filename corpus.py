@@ -41,16 +41,20 @@ def load(path, task, strict=True):
     ds, hashes = {}, {}
     if path.is_dir():
         for name in SPLITS:
-            file = path / task / (name + ".jsonl")
+            file = (path if path.name == task else path / task) / (name + ".jsonl")
             hashes[name] = digest(file)
             with file.open("rb") as f:
                 ds[name] = read_pairs(f, name)
     else:
         with zipfile.ZipFile(path) as z:
+            if task == "poetry":
+                groups = zip_groups(z)
+                if len(groups) != 1:
+                    raise ValueError(f"Expected one poetry folder with all three JSONL files, got {groups}")
             for name in SPLITS:
                 key = f"{task}/{name}.jsonl"
-                choices = [m for m in z.infolist() if m.filename == key or
-                           m.filename.endswith("/" + key)]
+                choices = [m for m in z.infolist() if (m.filename.replace(chr(92), "/").casefold() == groups[0]+name+".jsonl"
+                               if task == "poetry" else ("/"+m.filename).endswith("/"+key))]
                 if len(choices) != 1:
                     raise ValueError(f"{key}: expected one member, got {len(choices)}")
                 with z.open(choices[0]) as f:
@@ -173,28 +177,48 @@ def by_source(rows, preds, n):
     return results
 
 
+def zip_groups(z):
+    names = Counter(i.filename.replace(chr(92), "/").casefold() for i in z.infolist()
+                    if "__macosx/" not in i.filename.lower())
+    return sorted({n[:-11] for n in names if n.endswith("train.jsonl")
+                   and (n=="train.jsonl" or ("/"+n).endswith("/poetry/train.jsonl"))
+                   and all(names[n[:-11]+s+".jsonl"] == 1 for s in SPLITS)})
+
+
 def discover(root):
-    """Find one prepared split package without extracting any archive."""
+    """Read directory names and ZIP indexes only. Do not run or extract archive code."""
+    import os
     root = Path(root)
-    def valid(path):
-        if path.is_dir():
-            return all((path/"poetry"/(s+".jsonl")).is_file() for s in SPLITS)
+    if not root.exists():
+        raise FileNotFoundError(f"请核对挂载和 BASE/DATA 路径 {root}")
+    found, notes = [], []
+    def inspect(p):
         try:
-            with zipfile.ZipFile(path) as z:
-                names = z.namelist()
-                return all(sum(("/"+f).endswith("/poetry/"+s+".jsonl") for f in names) == 1
-                           for s in SPLITS)
-        except (zipfile.BadZipFile, OSError):
-            return False
-    preferred = root/"poetry_full.zip"
-    if preferred.is_file() and valid(preferred):
-        return preferred
-    paths = [root] + sorted(root.glob("*.zip"))
-    for sub in root.iterdir():
-        if sub.name not in {"experiments","runs_v2","runs_v3",".git"} and sub.is_dir():
-            paths.extend([sub,*sub.glob("*.zip")])
-    choices = [p for p in paths if valid(p)]
-    if len(choices) != 1:
-        raise ValueError(f"Set DATA manually to a ZIP or folder containing poetry/{{train,val,test}}.jsonl. "
-                         f"Found {len(choices)} candidates: {choices[:5]}")
-    return choices[0]
+            with zipfile.ZipFile(p) as z:
+                groups = zip_groups(z)
+                if len(groups) == 1:
+                    found.append(p)
+                else:
+                    files = [f for f in z.namelist() if f.lower().endswith((".jsonl",".json",".zip",".csv"))]
+                    notes.append(f"{p.name} 完整分组 {groups[:4]}，内部文件示例 {files[:8]}")
+        except (zipfile.BadZipFile,OSError) as e:
+            notes.append(f"{p.name} 无法读取 {e}")
+    if root.is_file():
+        inspect(root)
+    else:
+        def error(exc):
+            raise exc
+        for base, dirs, files in os.walk(root,onerror=error):
+            dirs[:] = [d for d in dirs if d not in {"experiments","runs_v2","runs_v3","checkpoints","weights","models","__MACOSX"} and not d.startswith(".")]
+            folder = Path(base)
+            if folder.name=="poetry" and all(s+".jsonl" in files for s in SPLITS):
+                found.append(folder.parent)
+            for f in files:
+                if f.lower().endswith(".zip"):
+                    inspect(folder/f)
+                elif f.lower().endswith((".json",".jsonl",".csv")) and len(notes)<15:
+                    notes.append(str((folder/f).relative_to(root)))
+    if len(found)!=1:
+        raise ValueError(f"候选数量 {len(found)} (candidates)，需要同一 poetry 目录下 train.jsonl、val.jsonl、test.jsonl。"
+                         f" 多个候选请指定 DATA。\n候选 {list(map(str,found[:10]))}\n文件结构 {notes[:15]}")
+    return found[0]
