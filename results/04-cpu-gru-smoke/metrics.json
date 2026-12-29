@@ -1,0 +1,236 @@
+{
+  "smoke01": {
+    "history": [
+      {
+        "epoch": 1,
+        "step": 16,
+        "train_loss": 7.2922051592392085,
+        "val_loss": 6.579596971943431,
+        "file": "epoch1.pt"
+      }
+    ],
+    "validation": {
+      "n": 32,
+      "bleu_order": 4,
+      "bleu": 0,
+      "same_length": 0,
+      "empty": 32,
+      "loss": 6.579596971943431,
+      "best_epoch": 1,
+      "evaluation_sec": 0.8986152000143193,
+      "params": 2827354,
+      "sampled_peak_rss_bytes": 487211008,
+      "train_step_sec": 17.37891820000368,
+      "train_samples_per_sec": 14.730491107320233,
+      "by_source": {
+        "Emotional Inference": {
+          "n": 32,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0,
+          "empty": 32
+        },
+        "Semantic Interpretation": {
+          "n": 11,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0,
+          "empty": 11
+        },
+        "Term Interpretation": {
+          "n": 9,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0,
+          "empty": 9
+        }
+      }
+    },
+    "b0_validation": {
+      "n": 32,
+      "bleu_order": 4,
+      "bleu": 0,
+      "same_length": 0.78125,
+      "empty": 0,
+      "by_source": {
+        "Emotional Inference": {
+          "n": 32,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0.78125,
+          "empty": 0
+        },
+        "Semantic Interpretation": {
+          "n": 11,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0.6363636363636364,
+          "empty": 0
+        },
+        "Term Interpretation": {
+          "n": 9,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0.7777777777777778,
+          "empty": 0
+        }
+      }
+    },
+    "truncation": {
+      "train_0": {
+        "truncated": 8,
+        "unknown": 0
+      },
+      "train_1": {
+        "truncated": 8,
+        "unknown": 0
+      },
+      "val_0": {
+        "truncated": 0,
+        "unknown": 39
+      },
+      "val_1": {
+        "truncated": 0,
+        "unknown": 38
+      }
+    },
+    "progress": {
+      "epoch": 1,
+      "offset": 0,
+      "step": 16
+    }
+  },
+  "smoke02": {
+    "history": [
+      {
+        "epoch": 1,
+        "step": 16,
+        "train_loss": 7.2922051592392085,
+        "val_loss": 6.579596971943431,
+        "file": "epoch1.pt"
+      },
+      {
+        "epoch": 2,
+        "step": 32,
+        "train_loss": 6.3380379730911125,
+        "val_loss": 6.438552076799156,
+        "file": "epoch2.pt"
+      },
+      {
+        "epoch": 3,
+        "step": 48,
+        "train_loss": 6.055613389590043,
+        "val_loss": 6.352840228672445,
+        "file": "epoch3.pt"
+      },
+      {
+        "epoch": 4,
+        "step": 64,
+        "train_loss": 5.815150528819578,
+        "val_loss": 6.312484629832915,
+        "file": "epoch4.pt"
+      },
+      {
+        "epoch": 5,
+        "step": 80,
+        "train_loss": 5.581980389325671,
+        "val_loss": 6.305269561544822,
+        "file": "epoch5.pt"
+      }
+    ],
+    "validation": {
+      "n": 32,
+      "bleu_order": 4,
+      "bleu": 0,
+      "same_length": 0,
+      "empty": 0,
+      "loss": 6.305269561544822,
+      "best_epoch": 5,
+      "evaluation_sec": 2.3516488000168465,
+      "params": 2827354,
+      "sampled_peak_rss_bytes": 480374784,
+      "train_step_sec": 94.35824560021865,
+      "train_samples_per_sec": 13.565322159794734,
+      "by_source": {
+        "Emotional Inference": {
+          "n": 32,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0,
+          "empty": 0
+        },
+        "Semantic Interpretation": {
+          "n": 11,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0,
+          "empty": 0
+        },
+        "Term Interpretation": {
+          "n": 9,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0,
+          "empty": 0
+        }
+      }
+    },
+    "b0_validation": {
+      "n": 32,
+      "bleu_order": 4,
+      "bleu": 0,
+      "same_length": 0.78125,
+      "empty": 0,
+      "by_source": {
+        "Emotional Inference": {
+          "n": 32,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0.78125,
+          "empty": 0
+        },
+        "Semantic Interpretation": {
+          "n": 11,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0.6363636363636364,
+          "empty": 0
+        },
+        "Term Interpretation": {
+          "n": 9,
+          "bleu_order": 4,
+          "bleu": 0,
+          "same_length": 0.7777777777777778,
+          "empty": 0
+        }
+      }
+    },
+    "truncation": {
+      "train_0": {
+        "truncated": 8,
+        "unknown": 0
+      },
+      "train_1": {
+        "truncated": 8,
+        "unknown": 0
+      },
+      "val_0": {
+        "truncated": 0,
+        "unknown": 39
+      },
+      "val_1": {
+        "truncated": 0,
+        "unknown": 38
+      }
+    },
+    "progress": {
+      "epoch": 5,
+      "offset": 0,
+      "step": 80
+    }
+  },
+  "resume_equal_epoch1": true,
+  "smoke02_unique_predictions": 22,
+  "data_zip_sha256": "bc0e57b781050dd2d59f6d57bd2eeeb58e93b095581cf530c6e4d0283b8be53c",
+  "note": "Real CPU engineering smoke, not full model quality. Local source differs from remote only by final blank line. RSS sampled; no test scored."
+}
