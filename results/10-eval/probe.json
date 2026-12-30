@@ -1,0 +1,235 @@
+{
+  "history": {
+    "couplet": {
+      "95": {
+        "pool": [
+          "CNN",
+          "CNN_prior",
+          "CNN_fullprior"
+        ],
+        "pick": "CNN_prior"
+      },
+      "98": {
+        "pool": [
+          "CNN",
+          "CNN_fullprior"
+        ],
+        "pick": "CNN_fullprior"
+      },
+      "99": {
+        "pool": [
+          "CNN_fullprior"
+        ],
+        "pick": "CNN_fullprior"
+      },
+      "100": {
+        "pool": [
+          "CNN_fullprior"
+        ],
+        "pick": "CNN_fullprior"
+      }
+    },
+    "poetry": "predict",
+    "coverage": {
+      "B0": 0.07114090403264269,
+      "CNN": 0.09313231943193259,
+      "CNN_prior": 0.09183403105293837,
+      "CNN_fullprior": 0.09437761644851889
+    }
+  },
+  "couplet": {
+    "fit": 1297,
+    "swap": {
+      "image": {
+        "n_pairs": 400,
+        "rate": 0.56,
+        "ci95": [
+          0.540625,
+          0.57875
+        ],
+        "coverage": 0.34,
+        "ties": 8,
+        "wins": 180,
+        "losses": 84,
+        "eligible": false
+      },
+      "context": {
+        "n_pairs": 400,
+        "rate": 0.71125,
+        "ci95": [
+          0.68,
+          0.7425
+        ],
+        "coverage": 1.0,
+        "ties": 0,
+        "wins": 569,
+        "losses": 231,
+        "eligible": true
+      },
+      "tone": {
+        "n_pairs": 400,
+        "rate": 0.5125,
+        "ci95": [
+          0.504375,
+          0.52125
+        ],
+        "coverage": 0.32125,
+        "ties": 213,
+        "wins": 32,
+        "losses": 12,
+        "eligible": false
+      },
+      "parallel": {
+        "n_pairs": 400,
+        "rate": 0.656875,
+        "ci95": [
+          0.639375,
+          0.675
+        ],
+        "coverage": 1.0,
+        "ties": 497,
+        "wins": 277,
+        "losses": 26,
+        "eligible": true
+      }
+    },
+    "shuffle": {
+      "image": {
+        "n_pairs": 400,
+        "rate": 0.5,
+        "ci95": [
+          0.5,
+          0.5
+        ],
+        "coverage": 0.495,
+        "ties": 396,
+        "wins": 0,
+        "losses": 0
+      },
+      "context": {
+        "n_pairs": 400,
+        "rate": 0.5,
+        "ci95": [
+          0.5,
+          0.5
+        ],
+        "coverage": 1.0,
+        "ties": 800,
+        "wins": 0,
+        "losses": 0
+      },
+      "tone": {
+        "n_pairs": 400,
+        "rate": 0.549375,
+        "ci95": [
+          0.538125,
+          0.56125
+        ],
+        "coverage": 0.35625,
+        "ties": 178,
+        "wins": 93,
+        "losses": 14
+      },
+      "parallel": {
+        "n_pairs": 400,
+        "rate": 0.654375,
+        "ci95": [
+          0.6375,
+          0.6725
+        ],
+        "coverage": 1.0,
+        "ties": 537,
+        "wins": 255,
+        "losses": 8
+      }
+    }
+  },
+  "poetry": {
+    "fit": 2185,
+    "swap": {
+      "image": {
+        "n_pairs": 516,
+        "rate": 0.5411821705426356,
+        "ci95": [
+          0.5184108527131783,
+          0.564922480620155
+        ],
+        "coverage": 0.8013565891472868,
+        "ties": 2,
+        "wins": 455,
+        "losses": 370,
+        "eligible": true
+      },
+      "context": {
+        "n_pairs": 516,
+        "rate": 0.6947674418604651,
+        "ci95": [
+          0.6676356589147286,
+          0.7228682170542635
+        ],
+        "coverage": 1.0,
+        "ties": 0,
+        "wins": 717,
+        "losses": 315,
+        "eligible": true
+      },
+      "rhyme": {
+        "n_pairs": 516,
+        "rate": 0.7063953488372093,
+        "ci95": [
+          0.6875,
+          0.7257751937984496
+        ],
+        "coverage": 0.5881782945736435,
+        "ties": 159,
+        "wins": 437,
+        "losses": 11,
+        "eligible": true
+      }
+    },
+    "shuffle": {
+      "image": {
+        "n_pairs": 516,
+        "rate": 0.5,
+        "ci95": [
+          0.5,
+          0.5
+        ],
+        "coverage": 0.8633720930232558,
+        "ties": 891,
+        "wins": 0,
+        "losses": 0
+      },
+      "context": {
+        "n_pairs": 516,
+        "rate": 0.5,
+        "ci95": [
+          0.5,
+          0.5
+        ],
+        "coverage": 1.0,
+        "ties": 1032,
+        "wins": 0,
+        "losses": 0
+      },
+      "rhyme": {
+        "n_pairs": 516,
+        "rate": 0.6666666666666666,
+        "ci95": [
+          0.6516472868217055,
+          0.6816860465116279
+        ],
+        "coverage": 0.6017441860465116,
+        "ties": 265,
+        "wins": 350,
+        "losses": 6
+      }
+    }
+  },
+  "signatures": {
+    "probe10.py": "35242a9b887ac58bba076ad693bf90f73744140d26722754bcb5a53508ebfed3",
+    "docs/10-plan.md": "b54a33b7dbf94977c57e9fa57ee521545f64d058fb0e3404782dafed11e984fa",
+    "docs/10-inputs.sha256": "be74fce40d3464292eaed9e751d9edddac8b66e663246b46e82f575ddc18f10e",
+    "results/09-cpu/metrics.json": "e7a5cae24d98190ea6810260a3f3b73ddffdad3dca1c60f44b6fcfe75819c262"
+  }
+}
