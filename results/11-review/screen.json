@@ -1,0 +1,199 @@
+{
+  "scope": "retrospective_summary",
+  "split": "validation",
+  "couplet": {
+    "09/B0": {
+      "status": "excluded",
+      "failed": [
+        "bleu2"
+      ],
+      "bleu2": 3.41278,
+      "same_length": 1.0,
+      "redup_f1": 0.6146418145070739,
+      "length_mae": null
+    },
+    "09/CNN": {
+      "status": "excluded",
+      "failed": [
+        "redup_f1"
+      ],
+      "bleu2": 4.1053,
+      "same_length": 1.0,
+      "redup_f1": 0.32374007032165647,
+      "length_mae": null
+    },
+    "09/CNN_prior": {
+      "status": "baseline",
+      "failed": [],
+      "bleu2": 4.099,
+      "same_length": 1.0,
+      "redup_f1": 0.41053133190374075,
+      "length_mae": null
+    },
+    "09/CNN_fullprior": {
+      "status": "excluded",
+      "failed": [
+        "redup_f1"
+      ],
+      "bleu2": 4.18824,
+      "same_length": 1.0,
+      "redup_f1": 0.39144925870589586,
+      "length_mae": null
+    },
+    "08/B0": {
+      "status": "excluded",
+      "failed": [
+        "bleu2"
+      ],
+      "bleu2": 3.10151,
+      "same_length": 1,
+      "redup_f1": 0.6448344916951348,
+      "length_mae": null
+    },
+    "08/GRU7": {
+      "status": "excluded",
+      "failed": [
+        "bleu2",
+        "redup_f1"
+      ],
+      "bleu2": 2.02373,
+      "same_length": 1,
+      "redup_f1": 0.04222436870429143,
+      "length_mae": null
+    },
+    "08/GRU7_prior": {
+      "status": "excluded",
+      "failed": [
+        "bleu2",
+        "redup_f1"
+      ],
+      "bleu2": 2.99561,
+      "same_length": 1,
+      "redup_f1": 0.0496062066533443,
+      "length_mae": null
+    },
+    "08/CNN": {
+      "status": "excluded",
+      "failed": [
+        "bleu2",
+        "redup_f1"
+      ],
+      "bleu2": 3.3167,
+      "same_length": 1,
+      "redup_f1": 0.35978999382334775,
+      "length_mae": null
+    },
+    "08/CNN_prior": {
+      "status": "excluded",
+      "failed": [
+        "bleu2"
+      ],
+      "bleu2": 3.51503,
+      "same_length": 1,
+      "redup_f1": 0.4378067592203057,
+      "length_mae": null
+    },
+    "08/B0_full": {
+      "status": "excluded",
+      "failed": [
+        "bleu2"
+      ],
+      "bleu2": 3.52761,
+      "same_length": 1,
+      "redup_f1": 0.5919117647058824,
+      "length_mae": null
+    },
+    "08/GRU7_fullprior": {
+      "status": "excluded",
+      "failed": [
+        "bleu2",
+        "redup_f1"
+      ],
+      "bleu2": 3.52249,
+      "same_length": 1,
+      "redup_f1": 0.08375307485065012,
+      "length_mae": null
+    },
+    "08/CNN_fullprior": {
+      "status": "excluded",
+      "failed": [
+        "bleu2"
+      ],
+      "bleu2": 3.76041,
+      "same_length": 1,
+      "redup_f1": 0.4164563351842504,
+      "length_mae": null
+    }
+  },
+  "poetry": {
+    "09/copy": {
+      "status": "excluded",
+      "failed": [
+        "same_length",
+        "length_mae"
+      ],
+      "bleu2": 3.42943,
+      "same_length": 0.6762246117084827,
+      "redup_f1": null,
+      "length_mae": 1.4074074074074074
+    },
+    "09/predict": {
+      "status": "baseline",
+      "failed": [],
+      "bleu2": 3.43096,
+      "same_length": 0.7873357228195937,
+      "redup_f1": null,
+      "length_mae": 1.0955794504181602
+    },
+    "09/phrase": {
+      "status": "excluded",
+      "failed": [
+        "same_length",
+        "length_mae"
+      ],
+      "bleu2": 3.46985,
+      "same_length": 0.6762246117084827,
+      "redup_f1": null,
+      "length_mae": 1.4074074074074074
+    },
+    "09/both": {
+      "status": "needs_review",
+      "failed": [],
+      "bleu2": 3.48181,
+      "same_length": 0.7873357228195937,
+      "redup_f1": null,
+      "length_mae": 1.0955794504181602
+    },
+    "08/B0": {
+      "status": "excluded",
+      "failed": [
+        "bleu2",
+        "same_length"
+      ],
+      "bleu2": 2.6154,
+      "same_length": 0.6762246117084827,
+      "redup_f1": null,
+      "length_mae": null
+    },
+    "08/GRU7": {
+      "status": "excluded",
+      "failed": [
+        "same_length"
+      ],
+      "bleu2": 3.42943,
+      "same_length": 0.6762246117084827,
+      "redup_f1": null,
+      "length_mae": null
+    },
+    "08/GRU7_prior": {
+      "status": "excluded",
+      "failed": [
+        "same_length"
+      ],
+      "bleu2": 3.58783,
+      "same_length": 0.6762246117084827,
+      "redup_f1": null,
+      "length_mae": null
+    }
+  }
+}
